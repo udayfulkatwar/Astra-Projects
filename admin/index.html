@@ -7,15 +7,15 @@
     <meta name="referrer" content="no-referrer" />
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://api.github.com https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'" />
     <title>Projects admin · ASTRA DWELL</title>
-    <link rel="icon" href="/assets/icon.svg?v=166e6947fa" type="image/svg+xml" />
-    <link rel="stylesheet" href="/assets/portal.css?v=166e6947fa" />
-    <script type="module" src="/assets/admin.js?v=166e6947fa"></script>
+    <link rel="icon" href="/assets/icon.svg?v=067b637ac1" type="image/svg+xml" />
+    <link rel="stylesheet" href="/assets/portal.css?v=067b637ac1" />
+    <script type="module" src="/assets/admin.js?v=067b637ac1"></script>
   </head>
   <body>
     <main class="wrap stack">
       <a class="brand" href="/" aria-label="ASTRA DWELL"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M4.5 27.5 16 4.5l11.5 23" stroke="currentColor" stroke-width="2.4" /><path d="M16 15.2 20.3 19.5 16 23.8 11.7 19.5Z" fill="currentColor" /></svg>ASTRA DWELL</a>
       <p class="label">Private projects · Owner</p>
-      <h1>Share a project</h1>
+      <h1>Your projects</h1>
       <p id="status" class="toast" role="status" aria-live="polite"></p>
       <input id="import-file" type="file" accept="application/json,.json" hidden />
 
@@ -75,6 +75,7 @@
           <p><strong>The GitHub key is not saved yet.</strong> Without it a link keeps working until its end time even if you delete its row, and your other devices cannot open this page with the passphrase alone. It takes about two minutes, once.</p>
           <div class="row"><button id="gh-setup" class="primary" type="button">Set it up</button></div>
         </div>
+        <p class="small"><strong>Open</strong> shows a project to you straight away in a new tab: no client name, password or link needed (it stays open for 12 hours, or until you press Lock). <strong>Create link</strong> makes a personal link for a client.</p>
         <ul id="project-list" class="projects"></ul>
         <p id="no-projects" class="small" hidden>No project opens with this key. If you set up the portal on another device, open this page there once (with the GitHub key saved) and then reload here. Otherwise send your public key so the projects can be added.</p>
 

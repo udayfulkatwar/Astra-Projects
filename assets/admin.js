@@ -4,8 +4,11 @@
 // branch: revoked.json (switched-off links), owner.json (the owner key, locked by the passphrase, plus
 // the GitHub token, locked by the owner key) and links.json (the owner's links, locked by the owner
 // key). So any device opens this page with the passphrase alone and shows the same links.
-import { initViews } from './views.js?v=166e6947fa';
-import { OWNER_ITERATIONS, b64u, formatDate, linkId, linkRef, makeShareToken, open, passwordKey, projectKey, random, readShareToken, seal, serverNow, text, unb64u } from './crypto.js?v=166e6947fa';
+// "Open" shows a project to the owner straight away: no client name, password or link. The unlocked
+// owner key already holds the project key, so it is handed to the service worker as a short owner
+// session (watermarked "ASTRA DWELL (owner)", not in the open log, ended by Lock).
+import { initViews } from './views.js?v=067b637ac1';
+import { OWNER_ITERATIONS, b64u, deleteSession, formatDate, linkId, linkRef, makeShareToken, open, passwordKey, projectKey, random, readShareToken, saveSession, seal, serverNow, text, unb64u } from './crypto.js?v=067b637ac1';
 
 const $ = (id) => document.getElementById(id);
 const OWNER = 'astra-owner-key';
@@ -154,6 +157,7 @@ $('backup').addEventListener('click', backup);
 $('show-public').addEventListener('click', showPublicKey);
 $('public-done').addEventListener('click', () => (privateKey ? loadProjects() : showOnly('unlock')));
 $('lock').addEventListener('click', () => {
+  closeOwnerViews();
   privateKey = null;
   githubToken = null;
   projects = [];
@@ -204,14 +208,61 @@ async function loadProjects() {
     const h = Object.assign(document.createElement('h2'), { textContent: p.title });
     const d = Object.assign(document.createElement('p'), { className: 'small', textContent: p.description || '' });
     info.append(h, d);
-    const btn = Object.assign(document.createElement('button'), { type: 'button', className: 'primary', textContent: 'Create link' });
+    const openBtn = Object.assign(document.createElement('button'), { type: 'button', className: 'primary', textContent: 'Open' });
+    openBtn.setAttribute('aria-label', `Open ${p.title}`);
+    openBtn.addEventListener('click', () => openProject(p));
+    const btn = Object.assign(document.createElement('button'), { type: 'button', textContent: 'Create link' });
     btn.addEventListener('click', () => startShare(p));
-    li.append(info, btn);
+    const actions = Object.assign(document.createElement('div'), { className: 'row' });
+    actions.append(openBtn, btn);
+    li.append(info, actions);
     $('project-list').append(li);
   }
   initViews({ privateKey, publicKey: await ownerPublicKey(), titles: new Map(projects.map((p) => [p.pid, p.title])) });
   await syncOwner();
   await syncLinks();
+}
+
+// ---- open a project directly (owner) -----------------------------------------------------------------
+
+const OWNER_NAME = 'ASTRA DWELL (owner)';
+const OWNER_VIEW_MS = 12 * 60 * 60_000; // an owner view lasts 12 hours (or until Lock); Open again for more
+const ownerViews = new Set(); // projects opened from this page, closed again by Lock
+
+async function openProject(p) {
+  // The new tab is opened during the tap itself (pop-up blockers allow only that) and sent to the
+  // project once its key is with the service worker.
+  const tab = window.open('', '_blank');
+  status(`Opening ${p.title}…`);
+  try {
+    if (!('serviceWorker' in navigator)) throw new Error('no service worker');
+    const now = await serverNow();
+    await saveSession({ pid: p.pid, key: p.raw, name: OWNER_NAME, title: p.title, expires: now + OWNER_VIEW_MS, created: Date.now(), offset: now - Date.now() });
+    await navigator.serviceWorker.register('/sw.js', { scope: '/' });
+    const ready = await navigator.serviceWorker.ready;
+    ready.active?.postMessage({ type: 'forget', pid: p.pid });
+    ownerViews.add(p.pid);
+  } catch {
+    tab?.close();
+    return status('This browser blocked the project (private mode can do this). Please try a normal window.', 'error');
+  }
+  const url = `/x/${p.pid}/index.html`;
+  if (tab && !tab.closed) {
+    tab.opener = null;
+    tab.location.replace(url);
+    status(`${p.title} is open in a new tab (for 12 hours, or until you press Lock).`, 'ok');
+  } else {
+    location.assign(url); // the browser allows no new tab here: open it in this one
+  }
+}
+
+/** Lock ends the owner views opened on this device, so nobody else can open them here afterwards. */
+function closeOwnerViews() {
+  for (const pid of ownerViews) {
+    deleteSession(pid).catch(() => {});
+    navigator.serviceWorker?.getRegistration('/').then((r) => r?.active?.postMessage({ type: 'forget', pid }), () => {});
+  }
+  ownerViews.clear();
 }
 
 // 12 random characters in three groups (about 59 bits): no look-alike characters (0/O, 1/I/L), so

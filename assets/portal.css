@@ -275,6 +275,10 @@ button.danger {
   flex: 1 1 260px;
 }
 
+.projects li > div.row {
+  flex: 0 0 auto;
+}
+
 .output {
   display: grid;
   gap: 8px;

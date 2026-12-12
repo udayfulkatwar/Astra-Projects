@@ -5,8 +5,8 @@
 // the script's read address, protected by a read key, returns one summary per viewing. The read key is
 // stored on this device locked with the owner key. Everything from the log is shown as text only (anyone
 // can post to a web app address, so rows are treated as untrusted).
-import { LOG_URL } from './config.js?v=166e6947fa';
-import { b64u, unb64u, text } from './crypto.js?v=166e6947fa';
+import { LOG_URL } from './config.js?v=067b637ac1';
+import { b64u, unb64u, text } from './crypto.js?v=067b637ac1';
 
 const $ = (id) => document.getElementById(id);
 const KEY_STORE = 'astra-views-key';
