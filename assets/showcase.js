@@ -3,8 +3,8 @@
 // (cold calls). Lists the projects the owner chose, and opens one at a time like the share viewer:
 // checked against the server's clock and the switched-off list, the key handed to the service worker,
 // watermarked with the link's label. Opens go to the owner's open log like any other link.
-import { LOG_URL } from './config.js?v=6f262b2b97';
-import { deleteSession, formatDate, linkId, linkRef, open, projectKey, readOpenToken, revokedIds, saveSession, serverNow, text } from './crypto.js?v=6f262b2b97';
+import { LOG_URL } from './config.js?v=dbed045cce';
+import { deleteSession, formatDate, linkId, linkRef, open, projectKey, readOpenToken, revokedIds, saveSession, serverNow, text } from './crypto.js?v=dbed045cce';
 
 // Never inside another site's frame (clickjacking): GitHub Pages cannot send frame-ancestors.
 if (window.top !== window.self) {
@@ -43,6 +43,16 @@ function say(msg, kind = '') {
   $('message').className = `small ${kind}`;
 }
 
+// A switched-off or expired showcase link (an old one, or one kept in the browser's history) goes
+// straight to the current public page, /explore, instead of a dead end. /explore itself never does.
+function gone(msg) {
+  if (!document.documentElement.dataset.token) {
+    location.replace('/explore');
+    return;
+  }
+  closeAll(msg);
+}
+
 function closeAll(msg) {
   $('title').textContent = 'Preview closed';
   $('intro').textContent = msg;
@@ -77,10 +87,10 @@ async function start() {
   }
   const now = await serverNow();
   offset = now - Date.now();
-  if (now > show.expires) return closeAll(`This link expired on ${formatDate(show.expires)}. Ask ASTRA DWELL for a new one.`);
+  if (now > show.expires) return gone(`This link expired on ${formatDate(show.expires)}. Ask ASTRA DWELL for a new one.`);
   for (const it of show.items) ids.set(it.pid, await linkId(it.pid, show.created));
   try {
-    if (await isOff()) return closeAll('This link was switched off. Ask ASTRA DWELL for a new one.');
+    if (await isOff()) return gone('This link was switched off. Ask ASTRA DWELL for a new one.');
   } catch {
     return say('The link could not be checked just now. Please reload in a moment.', 'error');
   }
@@ -114,8 +124,8 @@ async function view(it, btn) {
   btn.disabled = true;
   say(`Opening ${it.title}…`);
   try {
-    if (Date.now() + offset > show.expires) return closeAll(`This link expired on ${formatDate(show.expires)}. Ask ASTRA DWELL for a new one.`);
-    if (await isOff()) return closeAll('This link was switched off. Ask ASTRA DWELL for a new one.');
+    if (Date.now() + offset > show.expires) return gone(`This link expired on ${formatDate(show.expires)}. Ask ASTRA DWELL for a new one.`);
+    if (await isOff()) return gone('This link was switched off. Ask ASTRA DWELL for a new one.');
     await saveSession({ pid: it.pid, key: it.key, name: show.name, title: it.title, expires: show.expires, created: show.created, offset });
     await navigator.serviceWorker.register('/sw.js', { scope: '/' });
     const ready = await navigator.serviceWorker.ready;
@@ -161,7 +171,7 @@ function stage(it) {
     if (!reason) return;
     current?.stop();
     for (const x of show.items) await deleteSession(x.pid);
-    closeAll(reason);
+    gone(reason);
   }, 15_000);
   current = {
     stop() {
