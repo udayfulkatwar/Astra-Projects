@@ -1,9 +1,10 @@
-// Showcase page (/s/#token): one open link, no password, for people the owner does not know yet
+// Showcase page (/s/#token, or /explore, whose token is in the page itself so no long link ever
+// lands in the visitor's browser history): one open link, no password, for people the owner does not know yet
 // (cold calls). Lists the projects the owner chose, and opens one at a time like the share viewer:
 // checked against the server's clock and the switched-off list, the key handed to the service worker,
 // watermarked with the link's label. Opens go to the owner's open log like any other link.
-import { LOG_URL } from './config.js?v=f3c95f878a';
-import { deleteSession, formatDate, linkId, linkRef, open, projectKey, readOpenToken, revokedIds, saveSession, serverNow, text } from './crypto.js?v=f3c95f878a';
+import { LOG_URL } from './config.js?v=6f262b2b97';
+import { deleteSession, formatDate, linkId, linkRef, open, projectKey, readOpenToken, revokedIds, saveSession, serverNow, text } from './crypto.js?v=6f262b2b97';
 
 // Never inside another site's frame (clickjacking): GitHub Pages cannot send frame-ancestors.
 if (window.top !== window.self) {
@@ -51,6 +52,8 @@ function closeAll(msg) {
   $('stage').hidden = true;
   $('stage').querySelector('iframe')?.remove();
   $('gate').hidden = false;
+  // an old or switched-off link points to the current public page
+  if ($('explore-now') && !document.documentElement.dataset.token) $('explore-now').hidden = false;
 }
 
 let show = null; // the showcase: { name, expires, created, items }
@@ -64,7 +67,7 @@ async function isOff() {
 }
 
 async function start() {
-  const token = location.hash.slice(1);
+  const token = document.documentElement.dataset.token || location.hash.slice(1);
   if (!token) return closeAll('Open the full link you were sent: it ends with a long code after the # sign.');
   if (!('serviceWorker' in navigator) || !window.isSecureContext) return closeAll('This browser cannot open these previews. Please use a recent version of Chrome, Safari, Edge or Firefox.');
   try {
@@ -105,8 +108,6 @@ async function start() {
   list.hidden = false;
   say('');
   $('until').textContent = `This link works until ${formatDate(show.expires)}.${LOG_URL ? ' For security, viewing is recorded (when, for how long, link reference and device type).' : ''}`;
-  // one project: open it straight away (the list stays behind the back button)
-  if (list.children.length === 1) list.querySelector('button').click();
 }
 
 async function view(it, btn) {
@@ -190,7 +191,7 @@ $('back').addEventListener('click', () => {
   $('stage').querySelector('iframe')?.remove();
   $('stage').hidden = true;
   $('gate').hidden = false;
-  document.title = 'Our work · ASTRA DWELL';
+  document.title = document.documentElement.dataset.title || 'Our work · ASTRA DWELL';
 });
 
 start();

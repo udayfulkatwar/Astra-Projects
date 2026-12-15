@@ -1,17 +1,18 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-token="A3sidiI6MywibiI6IkFTVFJBIERXRUxMIHNob3djYXNlIiwiZSI6MTgyODg2NDgyNzAwMCwiYyI6MTc5NzMyODgyNzgwNiwiaSI6W1siYTY5OXY2aDZodiIsIm1zRXg5VFZKaHRSSkxLYlJIbF9fX3d6cDN0eGZ5aWlEc09CQXo4MXBaWUkiXSxbIjY3N3JzZzk4aWYiLCJGeElVY0J1Ti1Wc2RveENfTlFiSEdZSVBXYWFnTllZam9odWdpYXBzdjQwIl1dfQ" data-title="Explore project · ASTRA DWELL">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="robots" content="noindex, nofollow" />
     <meta name="referrer" content="no-referrer" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; frame-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'" />
     <!--
-      Short public link for cold calls: projects.astragrp.net/explore opens The Canopy Residences and
-      its 360° tour with no password. It is public on purpose (founder, 15 Dec 2026): the showcase token
-      below holds those projects' keys, so anyone with this address can open them. To stop it:
-      add its switch-off ids to revoked.json and remove this file; to stop it for good, encrypt the
-      projects again with --new-key (that also stops every other link to them).
+      Short public link for cold calls: projects.astragrp.net/explore shows The Canopy Residences and
+      its 360° tour with no password. Public on purpose (founder, 15 Dec 2026): data-token on <html> holds
+      those projects' keys, so anyone with this address can open them. The page shows them itself (no
+      redirect), so the long link never reaches the visitor's history. To stop it: add its switch-off
+      ids to revoked.json and remove this file; for good, encrypt the projects again with --new-key
+      (that also stops every other link to them).
     -->
     <title>Explore project · ASTRA DWELL</title>
     <meta property="og:title" content="Explore project" />
@@ -20,18 +21,23 @@
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://projects.astragrp.net/explore" />
     <meta name="description" content="The Canopy Residences and its 360° tour by ASTRA DWELL." />
-    <meta http-equiv="refresh" content="0; url=/s/#A3sidiI6MywibiI6IkFTVFJBIERXRUxMIHNob3djYXNlIiwiZSI6MTgyODg2NDgyNzAwMCwiYyI6MTc5NzMyODgyNzgwNiwiaSI6W1siYTY5OXY2aDZodiIsIm1zRXg5VFZKaHRSSkxLYlJIbF9fX3d6cDN0eGZ5aWlEc09CQXo4MXBaWUkiXSxbIjY3N3JzZzk4aWYiLCJGeElVY0J1Ti1Wc2RveENfTlFiSEdZSVBXYWFnTllZam9odWdpYXBzdjQwIl1dfQ" />
-    <link rel="icon" href="/assets/icon.svg?v=f3c95f878a" type="image/svg+xml" />
-    <link rel="stylesheet" href="/assets/portal.css?v=f3c95f878a" />
+    <link rel="icon" href="/assets/icon.svg?v=6f262b2b97" type="image/svg+xml" />
+    <link rel="stylesheet" href="/assets/portal.css?v=6f262b2b97" />
+    <script type="module" src="/assets/showcase.js?v=6f262b2b97"></script>
   </head>
   <body>
-    <main class="center wrap">
-      <div class="card">
-        <p class="label">ASTRA DWELL</p>
-        <h1>Explore project</h1>
-        <p>Opening The Canopy Residences…</p>
-        <div class="row"><a class="button primary" href="/s/#A3sidiI6MywibiI6IkFTVFJBIERXRUxMIHNob3djYXNlIiwiZSI6MTgyODg2NDgyNzAwMCwiYyI6MTc5NzMyODgyNzgwNiwiaSI6W1siYTY5OXY2aDZodiIsIm1zRXg5VFZKaHRSSkxLYlJIbF9fX3d6cDN0eGZ5aWlEc09CQXo4MXBaWUkiXSxbIjY3N3JzZzk4aWYiLCJGeElVY0J1Ti1Wc2RveENfTlFiSEdZSVBXYWFnTllZam9odWdpYXBzdjQwIl1dfQ">Explore project</a></div>
-      </div>
+    <main id="gate" class="wrap stack">
+      <a class="brand" href="https://dwell.astragrp.net/" aria-label="ASTRA DWELL website"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M4.5 27.5 16 4.5l11.5 23" stroke="currentColor" stroke-width="2.4" /><path d="M16 15.2 20.3 19.5 16 23.8 11.7 19.5Z" fill="currentColor" /></svg>ASTRA DWELL</a>
+      <p class="label">Our work · Interactive previews</p>
+      <h1 id="title">The Canopy Residences</h1>
+      <p id="intro">A G+5 residential building by ASTRA DWELL. Walk through the building and its furnished flats, or look around every room in the 360° tour. Tap View to open; it works on phone and computer.</p>
+      <p id="message" role="status" class="small" aria-live="polite">Loading…</p>
+      <ul id="list" class="projects" hidden></ul>
+      <p id="until" class="small"></p>
+      <div class="row"><a id="explore-now" class="button primary" href="/explore" hidden>See our projects</a><a class="button" href="https://dwell.astragrp.net/">Visit our website</a></div>
     </main>
+    <div id="stage" class="stage" hidden>
+      <button id="back" class="stage-back" type="button">← All projects</button>
+    </div>
   </body>
 </html>
