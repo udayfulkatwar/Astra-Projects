@@ -7,8 +7,9 @@
 // "Open" shows a project to the owner straight away: no client name, password or link. The unlocked
 // owner key already holds the project key, so it is handed to the service worker as a short owner
 // session (watermarked "ASTRA DWELL (owner)", not in the open log, ended by Lock).
-import { initViews } from './views.js?v=067b637ac1';
-import { OWNER_ITERATIONS, b64u, deleteSession, formatDate, linkId, linkRef, makeShareToken, open, passwordKey, projectKey, random, readShareToken, saveSession, seal, serverNow, text, unb64u } from './crypto.js?v=067b637ac1';
+// "Showcase link" makes one link without a password (cold calls): a page listing the ticked projects.
+import { initViews } from './views.js?v=466910404f';
+import { OWNER_ITERATIONS, b64u, deleteSession, formatDate, isOpenToken, linkId, linkRef, makeOpenToken, makeShareToken, open, passwordKey, projectKey, random, readOpenToken, readShareToken, saveSession, seal, serverNow, text, unb64u } from './crypto.js?v=466910404f';
 
 const $ = (id) => document.getElementById(id);
 const OWNER = 'astra-owner-key';
@@ -218,6 +219,7 @@ async function loadProjects() {
     li.append(info, actions);
     $('project-list').append(li);
   }
+  renderPicks();
   initViews({ privateKey, publicKey: await ownerPublicKey(), titles: new Map(projects.map((p) => [p.pid, p.title])) });
   await syncOwner();
   await syncLinks();
@@ -264,6 +266,54 @@ function closeOwnerViews() {
   }
   ownerViews.clear();
 }
+
+// ---- showcase link (no password) -------------------------------------------------------------------
+
+function renderPicks() {
+  const box = $('show-picks');
+  box.querySelectorAll('label').forEach((n) => n.remove());
+  for (const p of projects) {
+    const input = Object.assign(document.createElement('input'), { type: 'checkbox', value: p.pid });
+    const words = document.createElement('span');
+    words.append(Object.assign(document.createElement('strong'), { textContent: p.title }));
+    // a project whose description says the client must agree first gets a warning
+    if (/permission/i.test(p.description || '')) words.append(Object.assign(document.createElement('span'), { className: 'small warn', textContent: ' · the client asked to be asked first' }));
+    const label = document.createElement('label');
+    label.append(input, words);
+    box.append(label);
+  }
+  $('show-form').hidden = !projects.length;
+}
+
+$('show-form').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const picked = [...$('show-picks').querySelectorAll('input:checked')].map((i) => projects.find((p) => p.pid === i.value)).filter(Boolean);
+  if (!picked.length) return status('Tick at least one project to show.', 'error');
+  const name = $('show-name').value.trim() || 'ASTRA DWELL showcase';
+  status('Creating the showcase link…');
+  const now = await serverNow();
+  const expires = now + Number($('show-days').value) * 60_000; // the select holds minutes
+  const created = Date.now();
+  const link = `${location.origin}/s/#${makeOpenToken({ name, expires, created, items: picked.map((p) => ({ pid: p.pid, key: p.raw })) })}`;
+  const until = formatDate(expires);
+  $('show-link').textContent = link;
+  $('show-until').textContent = `Works until ${until}, for anyone who has the link. ${picked.length} project(s): ${picked.map((p) => p.title).join(', ')}.`;
+  $('show-result').hidden = false;
+  const message = `Hello,\n\nThank you for your time on the call. Here are some of our projects by ASTRA DWELL; you can walk through them on your phone or computer:\n${link}\n\nThe link works until ${until}.\n\nASTRA DWELL`;
+  $('show-copy-link').onclick = () => copy(link, 'Link');
+  $('show-copy-message').onclick = () => copy(message, 'Message');
+  $('show-open').onclick = () => window.open(link, '_blank', 'noopener');
+  const title = `Showcase: ${picked.map((p) => p.title).join(', ')}`;
+  writeHistory(mergeLinks([{ kind: 'showcase', name, title, pid: picked[0].pid, pids: picked.map((p) => p.pid), created, expires, link, password: '' }], readHistory()));
+  status('Showcase link created.', 'ok');
+  syncLinks();
+});
+
+/** The switch-off ids of a link: one per project (a showcase link has several). */
+/** "Ravi's link to House H01", or "the showcase link (ASTRA DWELL showcase)". */
+const linkName = (share) => (share.pids ? `the showcase link (${share.name})` : `${share.name}'s link to ${share.title}`);
+
+const linkIds = (row) => Promise.all((row.pids || [row.pid]).map((pid) => linkId(pid, row.created)));
 
 // 12 random characters in three groups (about 59 bits): no look-alike characters (0/O, 1/I/L), so
 // it can be read out on the phone; rejection sampling keeps every character equally likely.
@@ -393,7 +443,7 @@ function renderHistory() {
     for (const value of [h.name, h.title, `${formatDate(h.expires)}${h.revoked ? ' (switched off)' : expired ? ' (expired)' : ''}`]) tr.append(Object.assign(document.createElement('td'), { textContent: value }));
     // the reference printed on (and hidden in) this link's previews: match it against a leaked image
     const ref = Object.assign(document.createElement('td'), { textContent: '…', className: 'mono' });
-    if (h.pid && h.created) linkId(h.pid, h.created).then((id) => (ref.textContent = linkRef(id)), () => (ref.textContent = ''));
+    if (h.pid && h.created) linkIds(h).then((ids) => (ref.textContent = ids.map(linkRef).join(' ')), () => (ref.textContent = ''));
     tr.append(ref);
     const actions = document.createElement('td');
     const copyBtn = Object.assign(document.createElement('button'), { type: 'button', textContent: 'Copy link' });
@@ -403,7 +453,7 @@ function renderHistory() {
     const action = Object.assign(document.createElement('button'), { type: 'button', textContent: h.revoked || expired ? 'Remove' : 'Switch off' });
     action.addEventListener('click', () => (h.revoked || expired ? updateHistory(h.link, null) : switchOffRow(h, action)));
     actions.className = 'row';
-    actions.append(copyBtn, passBtn, action);
+    actions.append(copyBtn, ...(h.kind === 'showcase' ? [] : [passBtn]), action);
     tr.append(actions);
     body.append(tr);
   }
@@ -556,9 +606,11 @@ async function updateRepoFile(file, message, change) {
 // ---- switching links off -------------------------------------------------------------------------------
 
 async function switchOff(id) {
+  const add = Array.isArray(id) ? id : [id];
   await updateRepoFile('revoked.json', 'Switch off a preview link', (data) => {
     const ids = (data && data.revoked) || [];
-    return ids.includes(id) ? null : { v: 1, revoked: [...ids, id] };
+    const fresh = add.filter((x) => !ids.includes(x));
+    return fresh.length ? { v: 1, revoked: [...ids, ...fresh] } : null;
   });
 }
 
@@ -585,7 +637,7 @@ function secondTap(button, question) {
 // Without a GitHub key: point at the key card, and give the link's code so someone who can publish
 // the portal can switch it off instead.
 async function needKey(share) {
-  const code = share ? ` Or send this switch-off code to whoever publishes the portal: ${await linkId(share.pid, share.created)}` : '';
+  const code = share ? ` Or send this switch-off code to whoever publishes the portal: ${(await linkIds(share)).join(' ')}` : '';
   status(`Switching off needs the GitHub key first (highlighted below).${code}`, 'error');
   showKeyCard();
 }
@@ -593,23 +645,31 @@ async function needKey(share) {
 async function switchOffShare(share, link) {
   status('Switching the link off…');
   try {
-    await switchOff(await linkId(share.pid, share.created));
+    await switchOff(await linkIds(share));
   } catch (error) {
     return status(error.message, 'error');
   }
   updateHistory(link, { revoked: Date.now() });
-  status(`${share.name}'s link to ${share.title} is switched off. It stops opening within a few minutes, and an open preview closes by itself.`, 'ok');
+  const what = linkName(share);
+  status(`${what[0].toUpperCase()}${what.slice(1)} is switched off. It stops opening within a few minutes, and an open preview closes by itself.`, 'ok');
+}
+
+/** A showcase link read as a share: the same fields the switch-off code needs. */
+function showcaseShare(token) {
+  const show = readOpenToken(token);
+  return { name: show.name, title: 'the showcase', pid: show.items[0].pid, pids: show.items.map((it) => it.pid), created: show.created };
 }
 
 async function switchOffRow(h, button) {
   let share;
   try {
-    share = await readShareToken(new URL(h.link).hash.slice(1), h.password);
+    const token = new URL(h.link).hash.slice(1);
+    share = isOpenToken(token) ? showcaseShare(token) : await readShareToken(token, h.password);
   } catch {
     return status("This row's link could not be read. Use “Switch off a link” below with the link and its password.", 'error');
   }
   if (!githubToken) return needKey(share);
-  if (!secondTap(button, 'Tap again to switch off')) return status(`Tap again to switch off ${share.name}'s link to ${share.title}. This cannot be undone (you can always make a new link).`);
+  if (!secondTap(button, 'Tap again to switch off')) return status(`Tap again to switch off ${linkName(share)}. This cannot be undone (you can always make a new link).`);
   await switchOffShare(share, h.link);
 }
 
@@ -618,12 +678,13 @@ $('off-form').addEventListener('submit', async (event) => {
   const link = $('off-link').value.trim();
   let share;
   try {
-    share = await readShareToken(link.slice(link.indexOf('#') + 1), $('off-pass').value.trim());
+    const token = link.slice(link.indexOf('#') + 1);
+    share = isOpenToken(token) ? showcaseShare(token) : await readShareToken(token, $('off-pass').value.trim());
   } catch {
     return status('That link and password do not match. Paste the whole link (with the part after #) and its password.', 'error');
   }
   if (!githubToken) return needKey(share);
-  if (!secondTap(event.submitter || $('off-form').querySelector('button[type=submit]'), 'Tap again to switch off')) return status(`Tap again to switch off ${share.name}'s link to ${share.title}. This cannot be undone.`);
+  if (!secondTap(event.submitter || $('off-form').querySelector('button[type=submit]'), 'Tap again to switch off')) return status(`Tap again to switch off ${linkName(share)}. This cannot be undone.`);
   await switchOffShare(share, link);
   if ($('status').classList.contains('ok')) $('off-link').value = $('off-pass').value = '';
 });

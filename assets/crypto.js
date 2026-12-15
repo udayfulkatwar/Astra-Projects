@@ -142,3 +142,42 @@ export async function revokedIds() {
   if (!res.ok) throw new Error(`revoked.json ${res.status}`);
   return new Set((await res.json()).revoked || []);
 }
+
+// ---- showcase links (no password) ------------------------------------------------------------------
+// One open link for people the owner does not know yet (cold calls): several projects, a label shown
+// on the preview, an expiry. Anyone who has the link can open it, so it carries the project keys as
+// they are (after the #, which never reaches a server). Expiry and switching off work as for share
+// links: each project's id in revoked.json is linkId(pid, created).
+
+/** { name, expires (ms), created (ms), items: [{ pid, key (raw 32 bytes) }] } → URL-safe token. */
+export function makeOpenToken(show) {
+  const body = enc.encode(JSON.stringify({ v: 3, n: show.name, e: show.expires, c: show.created, i: show.items.map((it) => [it.pid, b64u(it.key)]) }));
+  const out = new Uint8Array(1 + body.length);
+  out[0] = 3;
+  out.set(body, 1);
+  return b64u(out);
+}
+
+/** Throws when the token is not a showcase token. */
+export function readOpenToken(token) {
+  const bytes = unb64u(token);
+  if (bytes[0] !== 3) throw new Error('bad-token');
+  const body = JSON.parse(dec.decode(bytes.slice(1)));
+  if (body.v !== 3 || !Array.isArray(body.i) || !body.i.length || !Number.isFinite(body.e) || !Number.isFinite(body.c)) throw new Error('bad-token');
+  const items = body.i.map(([pid, key]) => {
+    if (!/^[a-z0-9]+$/.test(pid)) throw new Error('bad-token');
+    const raw = unb64u(key);
+    if (raw.length !== 32) throw new Error('bad-token');
+    return { pid, key: raw };
+  });
+  return { name: String(body.n || 'ASTRA DWELL showcase').slice(0, 60), expires: body.e, created: body.c, items };
+}
+
+/** True for a link (or its part after #) made by makeOpenToken. */
+export function isOpenToken(token) {
+  try {
+    return unb64u(token.slice(0, 4))[0] === 3;
+  } catch {
+    return false;
+  }
+}

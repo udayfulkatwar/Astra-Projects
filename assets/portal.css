@@ -428,3 +428,41 @@ td.num {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
+
+/* Showcase page: a button over the open project, back to the list. */
+.stage-back {
+  position: fixed;
+  top: max(10px, env(safe-area-inset-top));
+  right: max(10px, env(safe-area-inset-right));
+  z-index: 5;
+  min-height: 38px;
+  padding: 0 14px;
+  background: rgba(5, 5, 5, 0.78);
+  backdrop-filter: blur(6px);
+}
+
+.picks {
+  display: grid;
+  gap: 8px;
+}
+
+.picks label {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.picks input {
+  width: 20px;
+  min-height: 20px;
+  margin: 2px 0 0;
+  flex: none;
+}
+
+.picks .warn {
+  color: var(--danger);
+}

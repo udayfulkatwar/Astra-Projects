@@ -7,9 +7,9 @@
     <meta name="referrer" content="no-referrer" />
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://api.github.com https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'" />
     <title>Projects admin · ASTRA DWELL</title>
-    <link rel="icon" href="/assets/icon.svg?v=067b637ac1" type="image/svg+xml" />
-    <link rel="stylesheet" href="/assets/portal.css?v=067b637ac1" />
-    <script type="module" src="/assets/admin.js?v=067b637ac1"></script>
+    <link rel="icon" href="/assets/icon.svg?v=466910404f" type="image/svg+xml" />
+    <link rel="stylesheet" href="/assets/portal.css?v=466910404f" />
+    <script type="module" src="/assets/admin.js?v=466910404f"></script>
   </head>
   <body>
     <main class="wrap stack">
@@ -79,6 +79,26 @@
         <ul id="project-list" class="projects"></ul>
         <p id="no-projects" class="small" hidden>No project opens with this key. If you set up the portal on another device, open this page there once (with the GitHub key saved) and then reload here. Otherwise send your public key so the projects can be added.</p>
 
+        <form id="show-form" class="card stack" novalidate aria-labelledby="show-title">
+          <h2 id="show-title">Showcase link (no password)</h2>
+          <p class="small">One link for people you don't know yet, for example after a cold call: it opens a page with the projects you tick below, with no password. Anyone who gets the link can open it, so tick only work you are happy for anyone to see. You can switch it off at any time in <strong>Your links</strong>.</p>
+          <fieldset class="picks" id="show-picks" style="border: 0; margin: 0; padding: 0"><legend class="label" style="margin-bottom: 8px">Projects to show</legend></fieldset>
+          <div class="grid2">
+            <label class="field" for="show-name">Shown on the preview as<input id="show-name" type="text" autocomplete="off" maxlength="60" value="ASTRA DWELL showcase" required /></label>
+            <label class="field" for="show-days">Works for<select id="show-days"><option value="10080">7 days</option><option value="43200">30 days</option><option value="129600" selected>90 days</option><option value="259200">6 months</option><option value="525600">1 year</option></select></label>
+          </div>
+          <div class="row"><button class="primary" type="submit">Create showcase link</button></div>
+          <div id="show-result" class="stack" hidden>
+            <div class="output"><span class="label">Showcase link</span><span id="show-link"></span></div>
+            <p id="show-until" class="small"></p>
+            <div class="row">
+              <button id="show-copy-link" type="button">Copy link</button>
+              <button id="show-copy-message" class="primary" type="button">Copy message</button>
+              <button id="show-open" type="button">Open it</button>
+            </div>
+          </div>
+        </form>
+
         <section id="views" class="card stack" aria-labelledby="views-title">
           <div class="row" style="justify-content: space-between">
             <h2 id="views-title">Views</h2>
@@ -146,7 +166,7 @@
 
         <form id="off-form" class="card stack" novalidate aria-labelledby="off-title">
           <h2 id="off-title">Switch off a link</h2>
-          <p class="small">For a link that is not in the list above (made on another device, or its row was removed): paste the link and its password.</p>
+          <p class="small">For a link that is not in the list above (made on another device, or its row was removed): paste the link and its password (a showcase link needs no password).</p>
           <label class="field" for="off-link">Link<input id="off-link" type="text" autocomplete="off" spellcheck="false" required /></label>
           <label class="field" for="off-pass">Password<input id="off-pass" type="text" autocomplete="off" spellcheck="false" required /></label>
           <div class="row"><button class="primary" type="submit">Switch off</button></div>

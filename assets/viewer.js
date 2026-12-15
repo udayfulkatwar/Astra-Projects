@@ -1,8 +1,8 @@
 // The share viewer: password → open the share token → check its expiry against the server's clock and
 // the owner's list of switched-off links → hand the project key to the service worker → show the
 // project, watermarked with the recipient's name.
-import { LOG_URL } from './config.js?v=067b637ac1';
-import { deleteSession, formatDate, linkId, linkRef, readShareToken, revokedIds, saveSession, serverNow } from './crypto.js?v=067b637ac1';
+import { LOG_URL } from './config.js?v=466910404f';
+import { deleteSession, formatDate, linkId, linkRef, readShareToken, revokedIds, saveSession, serverNow } from './crypto.js?v=466910404f';
 
 // Never inside another site's frame (clickjacking): GitHub Pages cannot send frame-ancestors.
 if (window.top !== window.self) {
