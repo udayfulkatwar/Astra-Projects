@@ -7,9 +7,9 @@
     <meta name="referrer" content="no-referrer" />
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://api.github.com https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'" />
     <title>Projects admin · ASTRA DWELL</title>
-    <link rel="icon" href="/assets/icon.svg?v=dbed045cce" type="image/svg+xml" />
-    <link rel="stylesheet" href="/assets/portal.css?v=dbed045cce" />
-    <script type="module" src="/assets/admin.js?v=dbed045cce"></script>
+    <link rel="icon" href="/assets/icon.svg?v=3f3bd0eece" type="image/svg+xml" />
+    <link rel="stylesheet" href="/assets/portal.css?v=3f3bd0eece" />
+    <script type="module" src="/assets/admin.js?v=3f3bd0eece"></script>
   </head>
   <body>
     <main class="wrap stack">
@@ -81,10 +81,10 @@
 
         <form id="show-form" class="card stack" novalidate aria-labelledby="show-title">
           <h2 id="show-title">Showcase link (no password)</h2>
-          <p class="small">One link for people you don't know yet, for example after a cold call: it opens a page with the projects you tick below, with no password. Anyone who gets the link can open it, so tick only work you are happy for anyone to see. You can switch it off at any time in <strong>Your links</strong>.</p>
+          <p class="small">One link for people you don't know yet, for example after a cold call: it opens a page that first asks the visitor's full name (shown on the preview and recorded in Views), then lists the projects you tick below, with no password. Anyone who gets the link can open it, so tick only work you are happy for anyone to see. You can switch it off at any time in <strong>Your links</strong>.</p>
           <fieldset class="picks" id="show-picks" style="border: 0; margin: 0; padding: 0"><legend class="label" style="margin-bottom: 8px">Projects to show</legend></fieldset>
           <div class="grid2">
-            <label class="field" for="show-name">Shown on the preview as<input id="show-name" type="text" autocomplete="off" maxlength="60" value="ASTRA DWELL showcase" required /></label>
+            <label class="field" for="show-name">Name of this link (only for your list)<input id="show-name" type="text" autocomplete="off" maxlength="60" value="ASTRA DWELL showcase" required /></label>
             <label class="field" for="show-days">Works for<select id="show-days"><option value="10080">7 days</option><option value="43200">30 days</option><option value="129600" selected>90 days</option><option value="259200">6 months</option><option value="525600">1 year</option></select></label>
           </div>
           <div class="row"><button class="primary" type="submit">Create showcase link</button></div>
@@ -123,7 +123,7 @@
             <div class="table-wrap"><table><thead><tr><th>Project</th><th class="num">Opens</th><th class="num">People</th><th class="num">Time on screen</th><th class="num">Average</th><th>Last opened</th></tr></thead><tbody id="views-projects"></tbody></table></div>
             <h3 class="label">By link</h3>
             <div class="table-wrap"><table><thead><tr><th>Client</th><th>Project</th><th>Ref</th><th class="num">Opens</th><th class="num">Time on screen</th><th class="num">Average</th><th>Last opened</th><th>Device</th></tr></thead><tbody id="views-links"></tbody></table></div>
-            <p class="small">Time on screen counts only while the preview is visible (to the minute). "People" counts links, not devices. Wrong-password tries are a hint of someone guessing; an occasional typo is normal.</p>
+            <p class="small">Time on screen counts only while the preview is visible (to the minute). "People" counts different names on a link, not devices. Wrong-password tries are a hint of someone guessing; an occasional typo is normal.</p>
           </div>
         </section>
 

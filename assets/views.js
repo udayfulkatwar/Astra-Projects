@@ -5,8 +5,8 @@
 // the script's read address, protected by a read key, returns one summary per viewing. The read key is
 // stored on this device locked with the owner key. Everything from the log is shown as text only (anyone
 // can post to a web app address, so rows are treated as untrusted).
-import { LOG_URL } from './config.js?v=dbed045cce';
-import { b64u, unb64u, text } from './crypto.js?v=dbed045cce';
+import { LOG_URL } from './config.js?v=3f3bd0eece';
+import { b64u, unb64u, text } from './crypto.js?v=3f3bd0eece';
 
 const $ = (id) => document.getElementById(id);
 const KEY_STORE = 'astra-views-key';
@@ -121,13 +121,13 @@ function render(data, days) {
   })).filter((v) => v.start);
   const wrong = Object.values(data.wrong || {}).reduce((a, n) => a + (Number(n) || 0), 0);
   const total = views.reduce((a, v) => a + v.secs, 0);
-  const people = new Set(views.map((v) => `${v.pid}:${v.ref}`)).size;
+  const people = new Set(views.map((v) => `${v.pid}:${v.ref}:${v.name}`)).size;
 
   // tiles
   const tile = (value, what, sub = '') => el('div', { className: 'tile' }, el('div', { className: 'what', textContent: what }), el('div', { className: 'value', textContent: value }), el('div', { className: 'sub', textContent: sub }));
   $('views-tiles').replaceChildren(
     tile(String(views.length), 'Opens', `in the last ${days} days`),
-    tile(String(people), 'People', 'different links opened'),
+    tile(String(people), 'People', 'different visitors or links'),
     tile(duration(total), 'Time on screen', 'all opens together'),
     tile(views.length ? duration(total / views.length) : '—', 'Average', 'per open'),
     tile(String(wrong), 'Wrong passwords', wrong ? 'tries with a wrong password' : 'none'),
@@ -159,7 +159,7 @@ function render(data, days) {
   for (const v of views) {
     const p = byProject.get(v.pid) || { title: v.title, opens: 0, links: new Set(), secs: 0, last: 0 };
     p.opens++;
-    p.links.add(v.ref);
+    p.links.add(`${v.ref}:${v.name}`);
     p.secs += v.secs;
     p.last = Math.max(p.last, v.last);
     byProject.set(v.pid, p);
@@ -172,7 +172,7 @@ function render(data, days) {
   // by link
   const byLink = new Map();
   for (const v of views) {
-    const k = `${v.pid}:${v.ref}`;
+    const k = `${v.pid}:${v.ref}:${v.name}`; // a showcase link is opened by many people: one row each
     const l = byLink.get(k) || { name: v.name, title: v.title, ref: v.ref, opens: 0, secs: 0, last: 0, device: '' };
     l.opens++;
     l.secs += v.secs;
