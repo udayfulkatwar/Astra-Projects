@@ -7,9 +7,9 @@
     <meta name="referrer" content="no-referrer" />
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; frame-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'" />
     <title>Our work · ASTRA DWELL</title>
-    <link rel="icon" href="/assets/icon.svg?v=3f3bd0eece" type="image/svg+xml" />
-    <link rel="stylesheet" href="/assets/portal.css?v=3f3bd0eece" />
-    <script type="module" src="/assets/showcase.js?v=3f3bd0eece"></script>
+    <link rel="icon" href="/assets/icon.svg?v=97468803f1" type="image/svg+xml" />
+    <link rel="stylesheet" href="/assets/portal.css?v=97468803f1" />
+    <script type="module" src="/assets/showcase.js?v=97468803f1"></script>
   </head>
   <body>
     <main id="gate" class="wrap stack">
@@ -19,10 +19,11 @@
       <p id="intro">Walk through homes and buildings we have designed and visualised. Choose a project to open it; it works on phone and computer.</p>
       <p id="message" role="status" class="small" aria-live="polite">Loading…</p>
       <form id="who" class="card stack" hidden novalidate aria-labelledby="who-title">
-        <h2 id="who-title">Before we begin · शुरू करने से पहले</h2>
+        <h2 id="who-title">Before we open it · खोलने से पहले</h2>
+        <p id="who-project" class="label"></p>
         <label class="field" for="who-name">Your full name · आपका पूरा नाम<input id="who-name" type="text" autocomplete="name" maxlength="60" placeholder="First name and surname · नाम और सरनेम" required /></label>
         <p id="who-error" class="small error" role="alert" aria-live="polite"></p>
-        <div class="row"><button class="primary" type="submit">Continue · आगे बढ़ें</button></div>
+        <div class="row"><button class="primary" type="submit">Continue · आगे बढ़ें</button><button id="who-cancel" type="button">Back · वापस</button></div>
         <p class="small">Your name is shown on the preview and recorded with your visit, so ASTRA DWELL knows who viewed it. · आपका नाम प्रीव्यू पर दिखेगा और आपकी विज़िट के साथ दर्ज होगा।</p>
       </form>
       <ul id="list" class="projects" hidden></ul>

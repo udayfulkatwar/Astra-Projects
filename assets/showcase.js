@@ -3,8 +3,8 @@
 // (cold calls). Lists the projects the owner chose, and opens one at a time like the share viewer:
 // checked against the server's clock and the switched-off list, the key handed to the service worker,
 // watermarked with the link's label. Opens go to the owner's open log like any other link.
-import { LOG_URL } from './config.js?v=3f3bd0eece';
-import { deleteSession, formatDate, linkId, linkRef, open, projectKey, readOpenToken, revokedIds, saveSession, serverNow, text } from './crypto.js?v=3f3bd0eece';
+import { LOG_URL } from './config.js?v=97468803f1';
+import { deleteSession, formatDate, linkId, linkRef, open, projectKey, readOpenToken, revokedIds, saveSession, serverNow, text } from './crypto.js?v=97468803f1';
 
 // Never inside another site's frame (clickjacking): GitHub Pages cannot send frame-ancestors.
 if (window.top !== window.self) {
@@ -39,8 +39,8 @@ export function publicText(description) {
 }
 
 // ---- who is looking ---------------------------------------------------------------------------------
-// Anyone with the link can open it, so the page asks for a full name once (kept on this device, with
-// "Not you?" to change it). The name is shown on the preview as the watermark and sent to the open
+// Anyone with the link can open it, so the page asks for a full name when a project is opened with
+// View (never on the first page, which just lists the projects), once per device ("Not you?" changes it). The name is shown on the preview as the watermark and sent to the open
 // log, so the owner can see who viewed what. It cannot be checked: it is a trace, not a login.
 const NAME_KEY = 'astra-visitor-name';
 // at least two words (first name and surname), letters from any script (English, Hindi, Marathi), . ' -
@@ -76,29 +76,52 @@ const saved = {
   },
 };
 
-/** Shows the name form and resolves with the full name once it is valid. */
-function askName() {
+/** Shows the name form for the project being opened. Resolves with the full name, or '' when the visitor goes back. */
+function askName(title) {
   return new Promise((resolve) => {
     const form = $('who');
-    form.hidden = false;
-    $('list').hidden = true;
-    $('until').textContent = '';
-    $('not-me').hidden = true;
-    $('who-name').focus({ preventScroll: true });
-    form.addEventListener('submit', function done(event) {
+    const finish = (name) => {
+      form.removeEventListener('submit', submit);
+      $('who-cancel').removeEventListener('click', back);
+      form.hidden = true;
+      $('who-error').textContent = '';
+      $('list').hidden = false;
+      $('until').textContent = untilText();
+      resolve(name);
+    };
+    const submit = (event) => {
       event.preventDefault();
       const name = cleanName($('who-name').value);
       if (!name) {
         $('who-error').textContent = 'Please type your first name and surname. · कृपया अपना नाम और सरनेम लिखें।';
         return;
       }
-      form.removeEventListener('submit', done);
-      form.hidden = true;
-      $('who-error').textContent = '';
       saved.set(name);
-      resolve(name);
-    });
+      finish(name);
+    };
+    const back = () => finish('');
+    $('who-project').textContent = title;
+    $('list').hidden = true;
+    $('until').textContent = '';
+    $('not-me').hidden = true;
+    form.hidden = false;
+    form.addEventListener('submit', submit);
+    $('who-cancel').addEventListener('click', back);
+    $('who-name').focus({ preventScroll: true });
   });
+}
+
+/** "Viewing as <name>. Not you?" under the list, only once a name is saved on this device. */
+function showWho() {
+  const notMe = $('not-me');
+  notMe.hidden = !visitor;
+  if (!visitor) return;
+  notMe.textContent = `Viewing as ${visitor}. Not you? · आप नहीं हैं? नाम बदलें`;
+  notMe.onclick = () => {
+    saved.del();
+    visitor = '';
+    showWho(); // the next View asks for a name again
+  };
 }
 
 function say(msg, kind = '') {
@@ -180,27 +203,20 @@ async function start() {
   }
   if (!list.children.length) return closeAll('These previews are no longer available. Ask ASTRA DWELL for a new link.');
   say('');
-  visitor = saved.get() || (await askName());
+  visitor = saved.get(); // '' on a first visit: asked when a project is opened
   list.hidden = false;
-  // who opened the page (even if they leave before choosing a project): one row in the open log
-  logEvent('open', { pid: 'explore', title: 'Opened the page (no project yet)', ref: linkRef(ids.get(show.items[0].pid)), name: visitor, sid: Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => b.toString(16).padStart(2, '0')).join(''), secs: 0 });
-  const notMe = $('not-me');
-  notMe.textContent = `Viewing as ${visitor}. Not you? · आप नहीं हैं? नाम बदलें`;
-  notMe.hidden = false;
-  notMe.onclick = async () => {
-    saved.del();
-    visitor = await askName();
-    notMe.textContent = `Viewing as ${visitor}. Not you? · आप नहीं हैं? नाम बदलें`;
-    notMe.hidden = false;
-    list.hidden = false;
-    $('until').textContent = untilText();
-  };
+  showWho();
   $('until').textContent = untilText();
 }
 
 const untilText = () => `This link works until ${formatDate(show.expires)}.${LOG_URL ? ' For security, viewing is recorded (who, when, for how long, and device type).' : ''}`;
 
 async function view(it, btn) {
+  if (!visitor) {
+    visitor = await askName(it.title);
+    showWho();
+    if (!visitor) return; // went back to the list
+  }
   btn.disabled = true;
   say(`Opening ${it.title}…`);
   try {
