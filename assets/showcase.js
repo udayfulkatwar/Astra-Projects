@@ -3,8 +3,8 @@
 // (cold calls). Lists the projects the owner chose, and opens one at a time like the share viewer:
 // checked against the server's clock and the switched-off list, the key handed to the service worker,
 // watermarked with the link's label. Opens go to the owner's open log like any other link.
-import { LOG_URL } from './config.js?v=67ae9cffd9';
-import { deleteSession, formatDate, linkId, linkRef, open, projectKey, readOpenToken, revokedIds, saveSession, serverNow, text } from './crypto.js?v=67ae9cffd9';
+import { LOG_URL } from './config.js?v=74a49ccd36';
+import { deleteSession, formatDate, linkId, linkRef, open, projectKey, readOpenToken, revokedIds, saveSession, serverNow, text } from './crypto.js?v=74a49ccd36';
 
 // Never inside another site's frame (clickjacking): GitHub Pages cannot send frame-ancestors.
 if (window.top !== window.self) {
@@ -212,7 +212,7 @@ async function start() {
   $('until').textContent = untilText();
 }
 
-const untilText = () => `This link works until ${formatDate(show.expires)}.${LOG_URL ? ' For security, viewing is recorded (${ASK_NAME ? 'who, ' : ''}when, for how long, and device type).` : ''}`;
+const untilText = () => `This link works until ${formatDate(show.expires)}.${LOG_URL ? ` For security, viewing is recorded (${ASK_NAME ? 'who, ' : ''}when, for how long, and device type).` : ''}`;
 
 async function view(it, btn) {
   if (!visitor) {
