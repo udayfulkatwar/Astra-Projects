@@ -3,8 +3,8 @@
 // (cold calls). Lists the projects the owner chose, and opens one at a time like the share viewer:
 // checked against the server's clock and the switched-off list, the key handed to the service worker,
 // watermarked with the link's label. Opens go to the owner's open log like any other link.
-import { LOG_URL } from './config.js?v=e023ef3ae5';
-import { deleteSession, formatDate, linkId, linkRef, open, projectKey, readOpenToken, revokedIds, saveSession, serverNow, text } from './crypto.js?v=e023ef3ae5';
+import { LOG_URL } from './config.js?v=abfebb6194';
+import { deleteSession, formatDate, linkId, linkRef, open, projectKey, readOpenToken, revokedIds, saveSession, serverNow, text } from './crypto.js?v=abfebb6194';
 
 // Never inside another site's frame (clickjacking): GitHub Pages cannot send frame-ancestors.
 if (window.top !== window.self) {
@@ -189,12 +189,17 @@ async function start() {
   list.replaceChildren();
   for (const it of show.items) {
     let meta;
-    try {
-      const res = await fetch(`/p/${it.pid}/meta.bin`, { cache: 'no-store' });
-      meta = JSON.parse(text.dec(await open(await projectKey(it.key), new Uint8Array(await res.arrayBuffer()), `${it.pid}/meta`)));
-    } catch {
-      continue; // removed from the portal, or encrypted again with a new key
+    // up to three tries: a weak mobile connection must not drop a project from the list
+    for (let attempt = 0; attempt < 3 && !meta; attempt++) {
+      try {
+        const res = await fetch(`/p/${it.pid}/meta.bin`, { cache: 'no-store' });
+        if (!res.ok) throw new Error(String(res.status));
+        meta = JSON.parse(text.dec(await open(await projectKey(it.key), new Uint8Array(await res.arrayBuffer()), `${it.pid}/meta`)));
+      } catch {
+        if (attempt < 2) await new Promise((r) => setTimeout(r, 800 * (attempt + 1)));
+      }
     }
+    if (!meta) continue; // removed from the portal, or encrypted again with a new key
     const li = document.createElement('li');
     const info = document.createElement('div');
     info.append(Object.assign(document.createElement('h2'), { textContent: meta.title }), Object.assign(document.createElement('p'), { className: 'small', textContent: publicText(meta.description) }));
