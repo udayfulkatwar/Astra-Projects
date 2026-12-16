@@ -3,8 +3,8 @@
 // (cold calls). Lists the projects the owner chose, and opens one at a time like the share viewer:
 // checked against the server's clock and the switched-off list, the key handed to the service worker,
 // watermarked with the link's label. Opens go to the owner's open log like any other link.
-import { LOG_URL } from './config.js?v=97468803f1';
-import { deleteSession, formatDate, linkId, linkRef, open, projectKey, readOpenToken, revokedIds, saveSession, serverNow, text } from './crypto.js?v=97468803f1';
+import { LOG_URL } from './config.js?v=67ae9cffd9';
+import { deleteSession, formatDate, linkId, linkRef, open, projectKey, readOpenToken, revokedIds, saveSession, serverNow, text } from './crypto.js?v=67ae9cffd9';
 
 // Never inside another site's frame (clickjacking): GitHub Pages cannot send frame-ancestors.
 if (window.top !== window.self) {
@@ -43,6 +43,9 @@ export function publicText(description) {
 // View (never on the first page, which just lists the projects), once per device ("Not you?" changes it). The name is shown on the preview as the watermark and sent to the open
 // log, so the owner can see who viewed what. It cannot be checked: it is a trace, not a login.
 const NAME_KEY = 'astra-visitor-name';
+// A page marked data-no-name on <html> (projects.astragrp.net/our-work) never asks: the preview then
+// carries the link's own label instead of a person's name.
+const ASK_NAME = !document.documentElement.hasAttribute('data-no-name');
 // at least two words (first name and surname), letters from any script (English, Hindi, Marathi), . ' -
 const FULL_NAME = /^\p{L}[\p{L}\p{M}.'’-]*(?: +\p{L}[\p{L}\p{M}.'’-]*)+$/u;
 
@@ -114,8 +117,8 @@ function askName(title) {
 /** "Viewing as <name>. Not you?" under the list, only once a name is saved on this device. */
 function showWho() {
   const notMe = $('not-me');
-  notMe.hidden = !visitor;
-  if (!visitor) return;
+  notMe.hidden = !ASK_NAME || !visitor;
+  if (notMe.hidden) return;
   notMe.textContent = `Viewing as ${visitor}. Not you? · आप नहीं हैं? नाम बदलें`;
   notMe.onclick = () => {
     saved.del();
@@ -203,13 +206,13 @@ async function start() {
   }
   if (!list.children.length) return closeAll('These previews are no longer available. Ask ASTRA DWELL for a new link.');
   say('');
-  visitor = saved.get(); // '' on a first visit: asked when a project is opened
+  visitor = ASK_NAME ? saved.get() : show.name; // '' on a first visit: asked when a project is opened
   list.hidden = false;
   showWho();
   $('until').textContent = untilText();
 }
 
-const untilText = () => `This link works until ${formatDate(show.expires)}.${LOG_URL ? ' For security, viewing is recorded (who, when, for how long, and device type).' : ''}`;
+const untilText = () => `This link works until ${formatDate(show.expires)}.${LOG_URL ? ' For security, viewing is recorded (${ASK_NAME ? 'who, ' : ''}when, for how long, and device type).` : ''}`;
 
 async function view(it, btn) {
   if (!visitor) {

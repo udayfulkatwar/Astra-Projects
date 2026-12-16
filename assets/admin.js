@@ -8,8 +8,8 @@
 // owner key already holds the project key, so it is handed to the service worker as a short owner
 // session (watermarked "ASTRA DWELL (owner)", not in the open log, ended by Lock).
 // "Showcase link" makes one link without a password (cold calls): a page listing the ticked projects.
-import { initViews } from './views.js?v=97468803f1';
-import { OWNER_ITERATIONS, b64u, deleteSession, formatDate, isOpenToken, linkId, linkRef, makeOpenToken, makeShareToken, open, passwordKey, projectKey, random, readOpenToken, readShareToken, saveSession, seal, serverNow, text, unb64u } from './crypto.js?v=97468803f1';
+import { initViews } from './views.js?v=67ae9cffd9';
+import { OWNER_ITERATIONS, b64u, deleteSession, formatDate, isOpenToken, linkId, linkRef, makeOpenToken, makeShareToken, open, passwordKey, projectKey, random, readOpenToken, readShareToken, saveSession, seal, serverNow, text, unb64u } from './crypto.js?v=67ae9cffd9';
 
 const $ = (id) => document.getElementById(id);
 const OWNER = 'astra-owner-key';
