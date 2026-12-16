@@ -3,8 +3,8 @@
 // (cold calls). Lists the projects the owner chose, and opens one at a time like the share viewer:
 // checked against the server's clock and the switched-off list, the key handed to the service worker,
 // watermarked with the link's label. Opens go to the owner's open log like any other link.
-import { LOG_URL } from './config.js?v=74a49ccd36';
-import { deleteSession, formatDate, linkId, linkRef, open, projectKey, readOpenToken, revokedIds, saveSession, serverNow, text } from './crypto.js?v=74a49ccd36';
+import { LOG_URL } from './config.js?v=e023ef3ae5';
+import { deleteSession, formatDate, linkId, linkRef, open, projectKey, readOpenToken, revokedIds, saveSession, serverNow, text } from './crypto.js?v=e023ef3ae5';
 
 // Never inside another site's frame (clickjacking): GitHub Pages cannot send frame-ancestors.
 if (window.top !== window.self) {
@@ -117,6 +117,7 @@ function askName(title) {
 /** "Viewing as <name>. Not you?" under the list, only once a name is saved on this device. */
 function showWho() {
   const notMe = $('not-me');
+  if (!notMe) return; // a page that never asks (our-work) has no such line
   notMe.hidden = !ASK_NAME || !visitor;
   if (notMe.hidden) return;
   notMe.textContent = `Viewing as ${visitor}. Not you? · आप नहीं हैं? नाम बदलें`;
